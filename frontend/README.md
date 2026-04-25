@@ -26,18 +26,17 @@
 
 [点我查看详情](https://pure-admin.cn/pages/service/)
 
-## 预览
+pnpm dev 
+会读：
+.env
+.env.development
 
-[查看预览](https://pure-admin-thin.netlify.app/#/login)
+pnpm build
+会读：
+.env
+.env.production
 
-## 维护者
-
-[xiaoxian521](https://github.com/xiaoxian521)
-
-## ⚠️ 注意
-
-精简版不接受任何 `issues` 和 `pr`，如果有问题请到完整版 [issues](https://github.com/pure-admin/vue-pure-admin/issues/new/choose) 去提，谢谢！
-
-## 许可证
-
-[MIT © 2020-present, pure-admin](./LICENSE)
+pnpm build --mode staging
+会读：
+.env
+.env.staging

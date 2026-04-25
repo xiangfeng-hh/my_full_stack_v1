@@ -56,8 +56,10 @@ services:
         condition: service_healthy
         restart: true
     command: bash scripts/prestart.sh
+    #启动容器时，把 .env 里的变量全部注入容器的环境变量
     env_file:
       - .env
+    #显式声明 + 可覆盖 + 做校验
     environment:
       - DOMAIN=${DOMAIN}
       - FRONTEND_HOST=${FRONTEND_HOST?Variable not set}

@@ -14,6 +14,7 @@ RUN pnpm install --frozen-lockfile
 
 COPY ./frontend /app/frontend
 
+#ARG：Docker 构建时传进来的参数
 ARG VITE_API_URL
 ENV VITE_API_URL=${VITE_API_URL}
 

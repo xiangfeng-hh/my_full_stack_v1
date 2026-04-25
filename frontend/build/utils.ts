@@ -55,6 +55,7 @@ const wrapperEnv = (envConf: Recordable): ViteEnv => {
     VITE_PUBLIC_PATH: "",
     VITE_ROUTER_HISTORY: "",
     VITE_CDN: false,
+    VITE_USE_MOCK: true,
     VITE_HIDE_HOME: "false",
     VITE_COMPRESSION: "none"
   };

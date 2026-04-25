@@ -46,6 +46,6 @@ python -c "import secrets; print(secrets.token_urlsafe(32))"
 
 
 
-
+compose.override.yml 把 frontend 从“nginx 静态站点容器”覆盖成“Node 开发容器
 
 
