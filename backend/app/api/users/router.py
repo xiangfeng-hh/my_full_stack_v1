@@ -1,12 +1,12 @@
 import uuid
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import col, delete, func, select
 
 from app.api.users import crud
 
-from app.api.login.crud import get_user_by_email
+
 from app.api.deps import (
     CurrentUser,
     SessionDep,
@@ -27,8 +27,65 @@ from app.api.models import (
     Message,
 )
 
+from datetime import timedelta
+from fastapi.security import OAuth2PasswordRequestForm
+from app.core import security
+from app.api.models import Token
+
 
 router = APIRouter()
+
+
+@router.post("/signup", response_model=UserPublic)
+def register_user(session: SessionDep, user_in: UserRegister):
+    """
+    无需登录即可创建新用户
+    """
+    user = crud.get_user_by_username(session, user_in.username)
+    if user:
+        raise HTTPException(
+            status_code=400,
+            detail="用户已存在",
+        )
+    user_create = UserCreate.model_validate(user_in)
+    user = crud.create_user(session, user_create)
+    return user
+
+
+@router.post("/login/access-token")
+def login_access_token(
+    session: SessionDep, form_data: Annotated[OAuth2PasswordRequestForm, Depends()]
+) -> Token:
+    """
+    基于 OAuth2 规范的 Token 登录
+    """
+    user = crud.authenticate(session, form_data.username, form_data.password)
+    if not user:
+        raise HTTPException(status_code=400, detail="账号或密码错误")
+    elif not user.is_active:
+        raise HTTPException(status_code=400, detail="不活跃的账号")
+    access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+    return Token(
+        access_token=security.create_access_token(
+            user.id, expires_delta=access_token_expires
+        )
+    )
+
+
+@router.post("/login/test-token", response_model=UserPublic)
+def test_token(current_user: CurrentUser):
+    """
+    测试token
+    """
+    return current_user
+
+
+@router.post("/password-recovery/{email}")
+def recover_password() -> Message:
+    """
+    忘记密码->恢复密码
+    """
+    return Message(message="请联系管理员修改密码")
 
 
 @router.get("/me", response_model=UserPublic)
@@ -46,8 +103,8 @@ def update_user_me(
     """
     更新用户自己
     """
-    if user_in.email:
-        existing_user = get_user_by_email(session=session, email=user_in.email)
+    if user_in.username:
+        existing_user = crud.get_user_by_username(session, user_in.username)
         if existing_user and existing_user.id != current_user.id:
             raise HTTPException(status_code=409, detail="User with this email 已存在")
     user_data = user_in.model_dump(exclude_unset=True)
@@ -89,22 +146,6 @@ def delete_user_me(session: SessionDep, current_user: CurrentUser) -> Any:
     return Message(message="删除成功")
 
 
-@router.post("/signup", response_model=UserPublic)
-def register_user(session: SessionDep, user_in: UserRegister):
-    """
-    无需登录即可创建新用户
-    """
-    user = get_user_by_email(session=session, email=user_in.email)
-    if user:
-        raise HTTPException(
-            status_code=400,
-            detail="用户已存在",
-        )
-    user_create = UserCreate.model_validate(user_in)
-    user = crud.create_user(session=session, user_create=user_create)
-    return user
-
-
 @router.post(
     "/", dependencies=[Depends(get_current_active_superuser)], response_model=UserPublic
 )
@@ -112,7 +153,7 @@ def create_user(*, session: SessionDep, user_in: UserCreate) -> Any:
     """
     创建用户(账号)
     """
-    user = get_user_by_email(session=session, email=user_in.email)
+    user = crud.get_user_by_username(session, user_in.username)
     if user:
         raise HTTPException(
             status_code=400,
@@ -184,8 +225,8 @@ def update_user(
             status_code=404,
             detail="用户不存在",
         )
-    if user_in.email:
-        existing_user = get_user_by_email(session=session, email=user_in.email)
+    if user_in.username:
+        existing_user = crud.get_user_by_username(session, user_in.username)
         if existing_user and existing_user.id != user_id:
             raise HTTPException(status_code=409, detail="该 email已存在")
 

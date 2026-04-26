@@ -2,7 +2,7 @@ from fastapi.encoders import jsonable_encoder
 from pwdlib.hashers.bcrypt import BcryptHasher
 from sqlmodel import Session
 
-from app.api.login.crud import authenticate
+from app.api.users.crud import authenticate
 from app.api.users import crud
 from app.core.security import verify_password
 from app.api.models  import User, UserCreate, UserUpdate

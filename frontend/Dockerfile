@@ -1,4 +1,4 @@
-FROM node:20-alpine AS build-stage
+FROM node:20-alpine AS base
 
 WORKDIR /app
 
@@ -13,6 +13,13 @@ WORKDIR /app/frontend
 RUN pnpm install --frozen-lockfile
 
 COPY ./frontend /app/frontend
+
+FROM base AS dev
+
+EXPOSE 5173
+CMD ["sh", "-c", "sleep infinity"]
+
+FROM base AS build-stage
 
 #ARG：Docker 构建时传进来的参数
 ARG VITE_API_URL

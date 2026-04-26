@@ -35,15 +35,13 @@ if settings.all_cors_origins:
 
 
 
-from app.api.login.router import router as login
-from app.api.utils.router import router as utils
 from app.api.users.router import router as users
+from app.api.utils.router import router as utils
 from app.api.items.router import router as items
 from app.api.private.router import router as private
 
-app.include_router(login, prefix=settings.API_V1_STR, tags=["登录"])
-app.include_router(utils, prefix=f"{settings.API_V1_STR}/utils", tags=["工具"])
 app.include_router(users, prefix=f"{settings.API_V1_STR}/users", tags=["用户"])
+app.include_router(utils, prefix=f"{settings.API_V1_STR}/utils", tags=["工具"])
 app.include_router(items, prefix=f"{settings.API_V1_STR}/items", tags=["items"])
 
 

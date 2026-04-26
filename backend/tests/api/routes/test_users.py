@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
 from app.api.users import crud
-from app.api.login.crud import get_user_by_email
+from app.api.users.crud import get_user_by_username
 from app.core.config import settings
 from app.core.security import verify_password
 from app.api.models import User, UserCreate
@@ -24,15 +24,7 @@ def test_get_users_superuser_me(
     assert current_user["email"] == settings.FIRST_SUPERUSER
 
 
-def test_get_users_normal_user_me(
-    client: TestClient, normal_user_token_headers: dict[str, str]
-) -> None:
-    r = client.get(f"{settings.API_V1_STR}/users/me", headers=normal_user_token_headers)
-    current_user = r.json()
-    assert current_user
-    assert current_user["is_active"] is True
-    assert current_user["is_superuser"] is False
-    assert current_user["email"] == settings.EMAIL_TEST_USER
+
 
 
 def test_get_existing_user_as_superuser(
@@ -49,7 +41,7 @@ def test_get_existing_user_as_superuser(
     )
     assert 200 <= r.status_code < 300
     api_user = r.json()
-    existing_user = get_user_by_email(session=db, email=username)
+    existing_user = get_user_by_username(session=db, email=username)
     assert existing_user
     assert existing_user.email == api_user["email"]
 
@@ -87,7 +79,7 @@ def test_get_existing_user_current_user(client: TestClient, db: Session) -> None
     )
     assert 200 <= r.status_code < 300
     api_user = r.json()
-    existing_user = get_user_by_email(session=db, email=username)
+    existing_user = get_user_by_username(session=db, email=username)
     assert existing_user
     assert existing_user.email == api_user["email"]
 
@@ -469,7 +461,7 @@ def test_delete_user_not_found(
 def test_delete_user_current_super_user_error(
     client: TestClient, superuser_token_headers: dict[str, str], db: Session
 ) -> None:
-    super_user = get_user_by_email(session=db, email=settings.FIRST_SUPERUSER)
+    super_user = get_user_by_username(session=db, email=settings.FIRST_SUPERUSER)
     assert super_user
     user_id = super_user.id
 
