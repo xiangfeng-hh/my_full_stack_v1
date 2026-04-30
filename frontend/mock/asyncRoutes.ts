@@ -65,5 +65,15 @@ export default defineFakeRoute([
         data: [permissionRouter]
       };
     }
+  },
+  {
+    url: "/api/v1/get-async-routes",
+    method: "get",
+    response: () => {
+      return {
+        success: true,
+        data: [permissionRouter]
+      };
+    }
   }
 ]);

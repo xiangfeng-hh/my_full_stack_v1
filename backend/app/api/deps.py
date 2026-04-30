@@ -16,7 +16,7 @@ from app.api.models import User, TokenPayload
 
 # Swagger文档，Authorize 按钮点进去会看到tokenUrl
 reusable_oauth2 = OAuth2PasswordBearer(
-    tokenUrl=f"{settings.API_V1_STR}/login/access-token"
+    tokenUrl=f"{settings.API_V1_STR}/users/login/access-token"
 )
 
 

@@ -38,13 +38,14 @@ if settings.all_cors_origins:
 from app.api.users.router import router as users
 from app.api.utils.router import router as utils
 from app.api.items.router import router as items
+from app.api.routes.router import router as routes
 from app.api.private.router import router as private
 
 app.include_router(users, prefix=f"{settings.API_V1_STR}/users", tags=["用户"])
 app.include_router(utils, prefix=f"{settings.API_V1_STR}/utils", tags=["工具"])
 app.include_router(items, prefix=f"{settings.API_V1_STR}/items", tags=["items"])
+app.include_router(routes, prefix=settings.API_V1_STR, tags=["routes"])
 
 
 if settings.ENVIRONMENT == "local":
     app.include_router(private, prefix=f"{settings.API_V1_STR}/private", tags=["本地"])
-
